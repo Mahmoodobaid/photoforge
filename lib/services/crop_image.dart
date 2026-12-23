@@ -12,38 +12,28 @@ class ImageUtils {
     Color? toolbarWidgetColor,
   }) async {
     onStart();
-    
+
     try {
       final croppedFile = await ImageCropper().cropImage(
         sourcePath: sourceFile.path,
-
-        aspectRatio: const CropAspectRatio(ratioX: 1.0, ratioY: 1.0), // Default square
-        // aspectRatioPresets: [
-        //   CropAspectRatioPreset.original,
-        //   CropAspectRatioPreset.square,
-        //   CropAspectRatioPreset.ratio3x2,
-        //   CropAspectRatioPreset.ratio4x3,
-        //   CropAspectRatioPreset.ratio16x9,
-        // ],
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'Crop Image',
-            toolbarColor: toolbarColor ?? Colors.deepPurple,
+            toolbarTitle: 'قص الصورة',
+            toolbarColor: toolbarColor ?? const Color(0xff14243c),
             toolbarWidgetColor: toolbarWidgetColor ?? Colors.white,
             initAspectRatio: CropAspectRatioPreset.original,
             lockAspectRatio: false,
+            hideBottomControls: false,
           ),
           IOSUiSettings(
-            title: 'Crop Image',
+            title: 'قص الصورة',
             aspectRatioLockEnabled: false,
           ),
-
         ],
       );
-
       return croppedFile != null ? File(croppedFile.path) : null;
     } catch (e) {
-      onError('Failed to crop image: ${e.toString()}');
+      onError('تعذر قص الصورة: $e');
       return null;
     } finally {
       onComplete();

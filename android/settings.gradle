@@ -2,24 +2,43 @@ pluginManagement {
     def flutterSdkPath = {
         def properties = new Properties()
         file("local.properties").withInputStream { properties.load(it) }
-        def flutterSdkPath = properties.getProperty("flutter.sdk")
-        assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
-        return flutterSdkPath
+        def sdk = properties.getProperty("flutter.sdk")
+        assert sdk != null : "flutter.sdk not set in local.properties"
+        return sdk
     }()
-
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
-
     repositories {
         google()
         mavenCentral()
         gradlePluginPortal()
     }
 }
-
 plugins {
     id "dev.flutter.flutter-plugin-loader" version "1.0.0"
-    id "com.android.application" version "8.1.0" apply false
-    id "org.jetbrains.kotlin.android" version "1.8.22" apply false
+    id "com.android.application" version "9.0.1" apply false
+    id "org.jetbrains.kotlin.android" version "2.2.20" apply false
+}
+include ":app"
+
+// Keep older Android plugins compatible with AGP 9, Kotlin 2.2 and compileSdk 36.
+gradle.beforeProject { p ->
+    p.buildscript.configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == "com.android.tools.build" && details.requested.name == "gradle") {
+                details.useVersion "9.0.1"
+            }
+            if (details.requested.group == "org.jetbrains.kotlin" && (details.requested.name == "kotlin-gradle-plugin" || details.requested.name == "kotlin-compiler-embeddable")) {
+                details.useVersion "2.2.20"
+            }
+        }
+    }
 }
 
-include ":app"
+gradle.afterProject { p ->
+    if (p.plugins.hasPlugin("com.android.library") && p.hasProperty("android")) {
+        try {
+            p.android.compileSdk = 36
+        } catch (Throwable ignored) {
+        }
+    }
+}

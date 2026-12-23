@@ -7,7 +7,6 @@ final ThemeData appTheme = ThemeData(
     primary: Colors.deepPurple,
     secondary: Colors.purpleAccent,
     surface: Colors.grey[900]!,
-    background: Colors.grey[900]!,
   ),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(

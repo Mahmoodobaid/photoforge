@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'package:image/image.dart' as img;
 
 List<double> rgbToHsl(int r, int g, int b) {
   final red = r / 255.0;
